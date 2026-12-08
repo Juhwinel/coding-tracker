@@ -15,6 +15,7 @@ Only uses the Python standard library (Python 3.9+).
 """
 
 import argparse
+import json
 import re
 import shutil
 import sys
@@ -363,8 +364,37 @@ def dots(r):
     return "●" * r + "○" * (5 - r)
 
 
+ROW = re.compile(r"^\| (\d{4}-\d{2}-\d{2}) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \| (.*?) \|\s*$", re.M)
+
+
+def attempts_of(p):
+    out = []
+    for d, t, r, f, s, n in ROW.findall(p["_body"]):
+        out.append({
+            "date": d,
+            "time_minutes": int(re.sub(r"\D", "", t) or 0),
+            "rating": int(r.split("/")[0]) if r.split("/")[0].isdigit() else 0,
+            "flags": [x.strip() for x in f.split(",") if x.strip() and x.strip() != "-"],
+            "status": s.strip(),
+            "notes": n.strip(),
+        })
+    return out
+
+
+def to_json(p):
+    """The shape the website reads (problems.json)."""
+    d = {k: v for k, v in p.items() if not k.startswith("_")}
+    code = next((f.name for f in sorted(p["_path"].glob("solution.*"))), None)
+    d.update(id=p["_id"], path=p["_path"].relative_to(ROOT).as_posix(), solution=code,
+             mistakes=[{"tag": t, "text": x} for t, x in mistakes_of(p)], log=attempts_of(p))
+    return d
+
+
 def rebuild_index(quiet=False):
     items = sorted(load_all(), key=lambda p: (p.get("date", ""), p["_id"]), reverse=True)
+    (ROOT / "problems.json").write_text(
+        json.dumps({"problems": [to_json(p) for p in items]}, indent=1, ensure_ascii=False) + "\n",
+        encoding="utf-8")
     s = summary(items)
     out = [START, ""]
     if not s:

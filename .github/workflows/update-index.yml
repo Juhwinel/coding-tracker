@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-index
+  cancel-in-progress: false
+
 jobs:
   index:
     runs-on: ubuntu-latest
@@ -19,16 +23,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Rebuild README table
+      - name: Rebuild README table and problems.json
         run: python tracker.py index
       - name: Commit if changed
         run: |
-          if git diff --quiet README.md; then
-            echo "README already up to date"
+          if git diff --quiet README.md problems.json; then
+            echo "Already up to date"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add README.md
+            git add README.md problems.json
             git commit -m "Update problem table"
+            git pull --rebase origin main
             git push
           fi

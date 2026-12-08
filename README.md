@@ -12,9 +12,22 @@ _No problems logged yet. Run `python tracker.py add` to log your first one._
 
 ---
 
-## How to use it
+## Website
 
-Requires Python 3.9+. No packages to install.
+**https://juhwinel.github.io/coding-tracker/**
+
+Add problems, paste code, rate them, flag them and log mistakes from any device. Every save is a commit to this repo.
+
+Setup, once:
+
+1. **Turn on the site:** repo **Settings → Pages → Build and deployment**. Source: *Deploy from a branch*, branch `main`, folder `/ (root)`, Save. The link above works a minute later.
+2. **Connect it to GitHub:** open the site → **Settings**, enter your username, repo name and a token, then follow the steps on that page. The token is a fine-grained token with access to only this repo and **Contents: Read and write**.
+
+Without a token the site is view-only. The token is stored only in that browser, so add it on each of your own devices.
+
+## Terminal
+
+Requires Python 3.9+. No packages to install. Run `git pull` first if you've used the website since your last pull.
 
 ### Log a new problem
 
